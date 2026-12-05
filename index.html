@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Finance Calculator — Pakistan | ASNA Consultancy</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --navy:#0f2a4a; --navy2:#163a63; --gold:#c9a227; --gold2:#e3c766;
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef2f7; --text:#12233a; --muted:#5b6b80;
+  --border:#d9e1ea; --accent:#0f2a4a; --good:#0f766e; --shadow:0 8px 30px rgba(15,42,74,.10);
+}
+html[data-theme="dark"]{
+  --bg:#0d1826; --surface:#13253d; --surface2:#1a324f; --text:#eef3f8; --muted:#a8b8cc;
+  --border:#27425f; --accent:#e3c766; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 32px}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:18px;padding:22px 20px 18px;box-shadow:var(--shadow)}
+header .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#0f2a4a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;flex:0 0 52px}
+h1{margin:2px 0 4px;font-size:28px;line-height:1.15}
+.sub{margin:0;color:#dbe6f2;font-size:15px}
+.theme-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.tab{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 6px;cursor:pointer;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+.tab svg{display:block;margin:0 auto 6px;width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .tab.active{background:var(--gold);color:#0f2a4a;border-color:var(--gold)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:22px}
+.card p.lead{margin:0 0 16px;color:var(--muted);font-size:15px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:12px;font-size:17px;background:var(--surface);color:var(--text)}
+input:focus,select:focus{outline:3px solid rgba(201,162,39,.35);border-color:var(--gold)}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#0f2a4a;font-size:18px;font-weight:800;cursor:pointer}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:15px;padding:11px;margin-top:10px}
+.results{margin-top:18px;display:none}
+.results.show{display:block}
+.big{font-size:32px;font-weight:900;line-height:1.1}
+.big-label{color:var(--muted);font-size:14px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-size:13px}
+td:last-child,th:last-child{text-align:right}
+.note{margin-top:16px;background:var(--surface2);border-left:4px solid var(--gold);border-radius:8px;padding:12px;font-size:14px;color:var(--muted)}
+footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+footer b{color:var(--text)}
+.hidden{display:none!important}
+@media(max-width:480px){h1{font-size:24px}.tabs{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <div class="logo">Rs</div>
+      <div>
+        <h1>Finance Calculator</h1>
+        <p class="sub">Pakistan &bull; Salary Tax &bull; Loan EMI &bull; Savings &bull; Zakat</p>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">Dark mode</button>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" type="button" data-tab="tax"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V10M10 20V4M14 20v-8M18 20V7"/></svg>Income Tax</button>
+  <button class="tab" type="button" data-tab="loan"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Loan EMI</button>
+  <button class="tab" type="button" data-tab="savings"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Savings</button>
+  <button class="tab" type="button" data-tab="zakat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h6M9 14.5h6"/></svg>Zakat</button>
+</div>
+
+<!-- TAX -->
+<section class="card" id="panel-tax">
+  <h2>Salary Income Tax</h2>
+  <p class="lead">Tax Year 2026&ndash;27 &bull; Finance Act 2026 &bull; Salaried individuals. No surcharge for salaried persons in 2026&ndash;27.</p>
+  <label for="salary">Gross monthly salary (Rs)</label>
+  <input id="salary" type="number" min="0" value="150000" inputmode="numeric">
+  <div class="hint">Annual salary is calculated as monthly &times; 12. Up to Rs 600,000 a year is tax-free.</div>
+  <button class="btn" type="button" onclick="calcTax()">Calculate Tax</button>
+  <div class="results" id="taxResults">
+    <div class="big" id="taxMonthly">Rs 0</div>
+    <div class="big-label">Monthly tax &bull; <span id="taxAnnualLabel"></span> annual tax</div>
+    <div class="grid">
+      <div class="stat"><b id="takeHomeMonthly">Rs 0</b><span>Monthly take-home</span></div>
+      <div class="stat"><b id="takeHomeAnnual">Rs 0</b><span>Annual take-home</span></div>
+      <div class="stat"><b id="annualSalary">Rs 0</b><span>Annual salary</span></div>
+      <div class="stat"><b id="effectiveRate">0%</b><span>Effective tax rate</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Annual slab</th><th>Tax</th></tr></thead>
+      <tbody id="slabTable"></tbody>
+    </table>
+    <button class="btn btn-secondary" type="button" onclick="copyResult('taxResults','Salary Tax')">Copy result</button>
+  </div>
+  <div class="note">Estimate only, based on the FBR salaried slabs for 2026&ndash;27. It does not include allowances, exemptions, rebates or other income. For a filed return, consult ASNA Consultancy.</div>
+</section>
+
+<!-- LOAN -->
+<section class="card hidden" id="panel-loan">
+  <h2>Loan EMI Calculator</h2>
+  <p class="lead">Monthly instalment, total interest and total payment for a fixed-rate loan.</p>
+  <label for="loanAmount">Loan amount (Rs)</label>
+  <input id="loanAmount" type="number" min="0" value="1000000" inputmode="numeric">
+  <label for="loanRate">Annual interest rate (%)</label>
+  <input id="loanRate" type="number" min="0" step="0.1" value="18" inputmode="decimal">
+  <label for="loanYears">Loan term (years)</label>
+  <input id="loanYears" type="number" min="1" max="30" step="1" value="5" inputmode="numeric">
+  <button class="btn" type="button" onclick="calcLoan()">Calculate EMI</button>
+  <div class="results" id="loanResults">
+    <div class="big" id="emi">Rs 0</div>
+    <div class="big-label">Monthly EMI</div>
+    <div class="grid">
+      <div class="stat"><b id="loanTotal">Rs 0</b><span>Total payment</span></div>
+      <div class="stat"><b id="loanInterest">Rs 0</b><span>Total interest</span></div>
+      <div class="stat"><b id="loanMonths">0</b><span>Total months</span></div>
+      <div class="stat"><b id="loanPrincipal">Rs 0</b><span>Principal</span></div>
+    </div>
+    <button class="btn btn-secondary" type="button" onclick="copyResult('loanResults','Loan EMI')">Copy result</button>
+  </div>
+  <div class="note">EMI = P &times; r &times; (1+r)^n &divide; ((1+r)^n &minus; 1), where r is the monthly rate and n is the number of months.</div>
+</section>
+
+<!-- SAVINGS -->
+<section class="card hidden" id="panel-savings">
+  <h2>Savings &amp; Investment Growth</h2>
+  <p class="lead">Future value with monthly compounding and a fixed monthly contribution.</p>
+  <label for="saveInitial">Initial amount (Rs)</label>
+  <input id="saveInitial" type="number" min="0" value="100000" inputmode="numeric">
+  <label for="saveMonthly">Monthly contribution (Rs)</label>
+  <input id="saveMonthly" type="number" min="0" value="10000" inputmode="numeric">
+  <label for="saveRate">Expected annual return (%)</label>
+  <input id="saveRate" type="number" min="0" step="0.1" value="12" inputmode="decimal">
+  <label for="saveYears">Years</label>
+  <input id="saveYears" type="number" min="1" max="40" step="1" value="10" inputmode="numeric">
+  <button class="btn" type="button" onclick="calcSavings()">Calculate Growth</button>
+  <div class="results" id="savingsResults">
+    <div class="big" id="futureValue">Rs 0</div>
+    <div class="big-label">Future value</div>
+    <div class="grid">
+      <div class="stat"><b id="totalInvested">Rs 0</b><span>Total invested</span></div>
+      <div class="stat"><b id="totalGains">Rs 0</b><span>Investment gains</span></div>
+      <div class="stat"><b id="saveMonths">0</b><span>Months</span></div>
+      <div class="stat"><b id="saveRateLabel">0%</b><span>Annual return</span></div>
+    </div>
+    <button class="btn btn-secondary" type="button" onclick="copyResult('savingsResults','Savings Growth')">Copy result</button>
+  </div>
+  <div class="note">Returns are not guaranteed. This is an illustration at a fixed rate, not investment advice.</div>
+</section>
+
+<!-- ZAKAT -->
+<section class="card hidden" id="panel-zakat">
+  <h2>Zakat Calculator</h2>
+  <p class="lead">2.5% on zakatable wealth above the nisab, after deducting debts.</p>
+  <label for="zCash">Cash in hand (Rs)</label>
+  <input id="zCash" type="number" min="0" value="0" inputmode="numeric">
+  <label for="zBank">Bank balance (Rs)</label>
+  <input id="zBank" type="number" min="0" value="500000" inputmode="numeric">
+  <label for="zGold">Gold, silver &amp; investments value (Rs)</label>
+  <input id="zGold" type="number" min="0" value="500000" inputmode="numeric">
+  <label for="zDebts">Debts to pay (Rs)</label>
+  <input id="zDebts" type="number" min="0" value="0" inputmode="numeric">
+  <label for="zNisab">Nisab threshold (Rs)</label>
+  <input id="zNisab" type="number" min="0" value="1000000" inputmode="numeric">
+  <div class="hint">Nisab is the value of 87.48g gold / 612.36g silver. Check the current gold price and update this amount if needed.</div>
+  <button class="btn" type="button" onclick="calcZakat()">Calculate Zakat</button>
+  <div class="results" id="zakatResults">
+    <div class="big" id="zakatDue">Rs 0</div>
+    <div class="big-label" id="zakatLabel">Zakat due (2.5%)</div>
+    <div class="grid">
+      <div class="stat"><b id="zWealth">Rs 0</b><span>Net zakatable wealth</span></div>
+      <div class="stat"><b id="zNisabLabel">Rs 0</b><span>Nisab used</span></div>
+    </div>
+    <button class="btn btn-secondary" type="button" onclick="copyResult('zakatResults','Zakat')">Copy result</button>
+  </div>
+  <div class="note">Zakat is due only when net wealth reaches the nisab and a lunar year has passed. Confirm personal cases with a scholar.</div>
+</section>
+
+<footer>
+  <b>ASNA Consultancy</b> &bull; Finance Calculator for Pakistan<br>
+  Estimates only &mdash; not tax, investment or religious advice.<br>
+  WhatsApp: +92 327 5084710 &bull; asnasconsultancy@gmail.com
+</footer>
+</div>
+
+<script>
+if (window.Telegram && Telegram.WebApp) { try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch(e){} }
+var savedTheme = null; try { savedTheme = localStorage.getItem('fc-theme'); } catch(e){}
+if (savedTheme === 'dark' || savedTheme === 'light') { document.documentElement.setAttribute('data-theme', savedTheme); }
+function syncThemeBtn(){ var t=document.documentElement.getAttribute('data-theme'); document.getElementById('themeBtn').textContent = t==='dark' ? 'Light mode' : 'Dark mode'; }
+syncThemeBtn();
+document.getElementById('themeBtn').addEventListener('click', function(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var next= cur==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('fc-theme', next); } catch(e){}
+  syncThemeBtn();
+});
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    ['tax','loan','savings','zakat'].forEach(function(k){
+      document.getElementById('panel-'+k).classList.toggle('hidden', k!==btn.dataset.tab);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+function fmt(n){ return 'Rs ' + Math.round(n).toLocaleString('en-PK'); }
+function num(id){ var v=parseFloat(document.getElementById(id).value); return isFinite(v) && v>0 ? v : 0; }
+function calcTax(){
+  var monthly=num('salary'), annual=monthly*12, tax=0;
+  var slabs=[
+    [600000,1200000,0,0.01],[1200000,2200000,6000,0.11],[2200000,3200000,116000,0.20],
+    [3200000,4100000,316000,0.25],[4100000,5600000,541000,0.29],[5600000,7000000,976000,0.32],
+    [7000000,Infinity,1424000,0.35]
+  ];
+  var rows='';
+  slabs.forEach(function(s){
+    var label = s[1]===Infinity ? 'Above Rs 7,000,000' : 'Rs '+s[0].toLocaleString('en-PK')+' – '+s[1].toLocaleString('en-PK');
+    var inSlab = Math.max(0, Math.min(annual, s[1]) - s[0]);
+    var slabTax = inSlab>0 ? s[2] + s[3]*inSlab : 0;
+    // fixed amount is already the cumulative tax at the slab start, so only show the marginal part in the table
+    var marginal = inSlab>0 ? s[3]*inSlab : 0;
+    if (inSlab>0) { tax = s[2] + marginal; rows += '<tr><td>'+label+'</td><td>'+fmt(marginal + (annual>s[0] && annual<=s[1] ? 0 : 0))+'</td></tr>'; }
+  });
+  // Recompute tax cleanly with the cumulative formula
+  if (annual<=600000) tax=0;
+  else if (annual<=1200000) tax=0.01*(annual-600000);
+  else if (annual<=2200000) tax=6000+0.11*(annual-1200000);
+  else if (annual<=3200000) tax=116000+0.20*(annual-2200000);
+  else if (annual<=4100000) tax=316000+0.25*(annual-3200000);
+  else if (annual<=5600000) tax=541000+0.29*(annual-4100000);
+  else if (annual<=7000000) tax=976000+0.32*(annual-5600000);
+  else tax=1424000+0.35*(annual-7000000);
+  document.getElementById('taxMonthly').textContent=fmt(tax/12);
+  document.getElementById('taxAnnualLabel').textContent=fmt(tax);
+  document.getElementById('takeHomeMonthly').textContent=fmt(monthly-tax/12);
+  document.getElementById('takeHomeAnnual').textContent=fmt(annual-tax);
+  document.getElementById('annualSalary').textContent=fmt(annual);
+  document.getElementById('effectiveRate').textContent=(annual>0 ? (tax/annual*100).toFixed(2) : '0.00')+'%';
+  document.getElementById('slabTable').innerHTML = rows || '<tr><td>Up to Rs 600,000</td><td>Rs 0</td></tr>';
+  document.getElementById('taxResults').classList.add('show');
+}
+function calcLoan(){
+  var P=num('loanAmount'), rate=num('loanRate'), years=num('loanYears')||1;
+  var r=rate/100/12, n=Math.round(years*12), emi= r>0 ? P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1) : P/n;
+  var total=emi*n, interest=total-P;
+  document.getElementById('emi').textContent=fmt(emi);
+  document.getElementById('loanTotal').textContent=fmt(total);
+  document.getElementById('loanInterest').textContent=fmt(interest);
+  document.getElementById('loanMonths').textContent=n;
+  document.getElementById('loanPrincipal').textContent=fmt(P);
+  document.getElementById('loanResults').classList.add('show');
+}
+function calcSavings(){
+  var P=num('saveInitial'), pmt=num('saveMonthly'), rate=num('saveRate'), years=num('saveYears')||1;
+  var i=rate/100/12, n=Math.round(years*12), fv;
+  if (i>0) fv = P*Math.pow(1+i,n) + pmt*(Math.pow(1+i,n)-1)/i;
+  else fv = P + pmt*n;
+  var invested=P+pmt*n;
+  document.getElementById('futureValue').textContent=fmt(fv);
+  document.getElementById('totalInvested').textContent=fmt(invested);
+  document.getElementById('totalGains').textContent=fmt(fv-invested);
+  document.getElementById('saveMonths').textContent=n;
+  document.getElementById('saveRateLabel').textContent=rate+'%';
+  document.getElementById('savingsResults').classList.add('show');
+}
+function calcZakat(){
+  var wealth=num('zCash')+num('zBank')+num('zGold')-num('zDebts');
+  var nisab=num('zNisab'), due = wealth>=nisab && wealth>0 ? wealth*0.025 : 0;
+  document.getElementById('zakatDue').textContent=fmt(due);
+  document.getElementById('zakatLabel').textContent = wealth>=nisab ? 'Zakat due (2.5%)' : 'No Zakat due — wealth is below nisab';
+  document.getElementById('zWealth').textContent=fmt(Math.max(0,wealth));
+  document.getElementById('zNisabLabel').textContent=fmt(nisab);
+  document.getElementById('zakatResults').classList.add('show');
+}
+function copyResult(id, title){
+  var el=document.getElementById(id);
+  var text = title + ' — Finance Calculator (ASNA Consultancy)\n' + el.innerText;
+  function done(){ alert('Result copied. Paste it in Telegram to share.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+  else { var t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); done(); }
+}
+calcTax();
+</script>
+</body>
+</html>
